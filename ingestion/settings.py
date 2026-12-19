@@ -38,3 +38,6 @@ PGN_JSON_OUTPUT = _project_path(
     os.environ.get("PGN_JSON_OUTPUT", "data/processed/games.json")
 )
 PGN_ENCODING = os.environ.get("PGN_ENCODING", "utf-8-sig")
+POSTGRES_DSN = os.environ.get("POSTGRES_DSN", "")
+POSTGRES_TABLE = os.environ.get("POSTGRES_TABLE", "public.games")
+POSTGRES_JSON_COLUMN = os.environ.get("POSTGRES_JSON_COLUMN", "game_data")
