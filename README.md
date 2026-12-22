@@ -68,20 +68,34 @@ By default, the parser reads from `PGN_DATA_DIR` and writes to `PGN_JSON_OUTPUT`
 
 Parsing preserves the original metadata and does not apply cleaning or standardization rules.
 
-## Load JSON into PostgreSQL
+## Identify Openings
 
-Load parsed JSON records into an existing PostgreSQL JSONB column:
+Opening information is enriched using the [Lichess Openings dataset](https://github.com/lichess-org/chess-openings).
+
+Place the five TSV reference files (`a.tsv` through `e.tsv`) under `data/reference/openings/`.
+
+Run the opening identification script:
 
 ```powershell
-.\.venv\Scripts\python.exe ingestion\load_games.py
+.\.venv\Scripts\python.exe ingestion\identify_openings.py
 ```
 
-The loader uses `PGN_JSON_OUTPUT`, `POSTGRES_TABLE`, and `POSTGRES_JSON_COLUMN` by default. The target table and JSONB column must already exist; the loader does not create or modify database tables.
+The script matches game positions against the opening database and adds the corresponding ECO code and opening name to each game's headers. The enriched records are saved to `PGN_ENRICHED_OUTPUT`, leaving the original parsed JSON unchanged.
+
+## Load JSON into PostgreSQL
+
+Load enriched game records into an existing PostgreSQL JSONB column:
+
+```powershell
+.\.venv\Scripts\python.exe ingestion\load_games.py --input data\processed\games_enriched.json
+```
+
+The loader uses `POSTGRES_TABLE` and `POSTGRES_JSON_COLUMN` by default. The target table and JSONB column must already exist; the loader does not create or modify database tables.
 
 Override the input file, table, or column when needed:
 
 ```powershell
-.\.venv\Scripts\python.exe ingestion\load_games.py --input data\processed\games.json --table public.games --column game_data
+.\.venv\Scripts\python.exe ingestion\load_games.py --input data\processed\games_enriched.json --table public.games --column game_data
 ```
 
 **Note:** Loading appends records without deduplication. Running the loader multiple times on the same file will insert duplicate games.
@@ -93,9 +107,12 @@ Override the input file, table, or column when needed:
 ├── data/
 │   ├── raw/                     # Input PGNs (ignored by Git)
 │   └── processed/               # Parsed JSON (ignored by Git)
+│   └── reference/
+│       └── openings/ # Lichess opening database (a.tsv to e.tsv)
 ├── ingestion/
 │   ├── inspect_pgn.py           # Print distinct raw PGN values
 │   ├── parse_pgn.py             # Parse PGNs to JSON without cleaning
+│   ├── identify_openings.py     # Process openings and append to JSON
 │   ├── load_games.py            # Append JSON records to PostgreSQL JSONB
 │   └── settings.py              # Load .env settings
 ├── models/
