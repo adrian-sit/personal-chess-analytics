@@ -36,9 +36,17 @@ def parse_file(file_path: Path) -> list[dict]:
                 moves_san.append(board.san(move))
                 board.push(move)
 
+            headers = dict(game.headers)
+            site = headers.get("Site", "").lower()
+
+            if "lichess.org" in site:
+                headers["Site"] = "Lichess"
+            elif "chess.com" in site:
+                headers["Site"] = "Chess.com"
+
             games.append({
                 "source_file": str(file_path),
-                "headers": dict(game.headers),
+                "headers": headers,
                 "moves_san": moves_san,
                 "parse_errors": [str(error) for error in game.errors],
             })

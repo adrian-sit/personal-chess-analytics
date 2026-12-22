@@ -42,11 +42,13 @@ def load_json(input_path: Path) -> list[dict]:
 
 
 def load_games(input_path: Path, dsn: str, table: str, column: str) -> int:
-    """Append each JSON object to an existing table's JSONB column."""
+    """Replace existing table records with JSON objects from the input file."""
     games = load_json(input_path)
     table_sql = qualified_table_name(table)
     column_sql = quote_identifier(column)
+
     insert_sql = f"INSERT INTO {table_sql} ({column_sql}) VALUES (%s::jsonb)"
+    truncate_sql = f"TRUNCATE TABLE {table_sql} RESTART IDENTITY"
 
     try:
         import psycopg
@@ -58,8 +60,11 @@ def load_games(input_path: Path, dsn: str, table: str, column: str) -> int:
 
     with psycopg.connect(dsn) as connection:
         with connection.cursor() as cursor:
+            cursor.execute(truncate_sql)
+
             for game in games:
                 cursor.execute(insert_sql, (json.dumps(game, ensure_ascii=False),))
+
     return len(games)
 
 
