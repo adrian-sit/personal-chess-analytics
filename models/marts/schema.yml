@@ -17,3 +17,19 @@ models:
       - name: win_rate
         data_tests:
           - not_null
+  
+  - name: mart_opening_performance
+    description: "Opening popularity and performance statistics."
+
+    columns:
+      - name: eco
+        data_tests:
+          - not_null
+
+      - name: opening
+        data_tests:
+          - not_null
+
+      - name: games_played
+        data_tests:
+          - not_null

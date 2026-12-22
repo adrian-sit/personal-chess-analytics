@@ -177,7 +177,20 @@ It includes:
 - **Win rate:** Percentage of games won.
 - **Score rate:** Percentage of points earned, with wins counting as 1 point and draws as 0.5.
 
-The model provides a foundation for further analysis, such as opening performance, time-control comparisons, and differences between Chess.com and Lichess games.
+### Opening Popularity and Performance Analysis
+
+The `mart_opening_performance` model analyzes opening popularity and game outcomes using ECO codes and opening names identified from the Lichess opening database.
+
+It includes:
+- **Games played:** Total games associated with each opening.
+- **Popularity:** Percentage of games using each opening.
+- **Win, loss, and draw counts:** Outcome breakdown for each opening.
+- **Win rates:** Percentage of games won by White or Black.
+- **Score rates:** Percentage of points earned by each side, with wins counting as 1 point and draws as 0.5.
+
+Unknown results are excluded from performance rate calculations but remain included in popularity counts.
+
+The model provides a foundation for comparing opening preferences and performance across different positions and player groups.
 
 ### Running dbt Transformations
 
