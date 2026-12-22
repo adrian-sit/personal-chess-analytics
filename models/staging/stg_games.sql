@@ -10,8 +10,17 @@ SELECT
     game_data->'headers'->>'White' AS white_player,
     game_data->'headers'->>'Black' AS black_player,
 
-    NULLIF(game_data->'headers'->>'WhiteElo', '')::INTEGER AS white_elo,
-    NULLIF(game_data->'headers'->>'BlackElo', '')::INTEGER AS black_elo,
+    CASE
+        WHEN game_data->'headers'->>'WhiteElo' ~ '^[0-9]+$'
+        THEN (game_data->'headers'->>'WhiteElo')::INTEGER
+        ELSE NULL
+    END AS white_elo,
+
+    CASE
+        WHEN game_data->'headers'->>'BlackElo' ~ '^[0-9]+$'
+        THEN (game_data->'headers'->>'BlackElo')::INTEGER
+        ELSE NULL
+    END AS black_elo,
 
     game_data->'headers'->>'Result' AS result,
     game_data->'headers'->>'TimeControl' AS time_control,

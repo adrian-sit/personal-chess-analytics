@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: int_player_games
+    description: "One record per player per chess game."
+
+    columns:
+      - name: game_record_id
+        data_tests:
+          - not_null
+
+      - name: player
+        data_tests:
+          - not_null
+
+      - name: player_color
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['White', 'Black']
+
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Win', 'Loss', 'Draw', 'Unknown']
