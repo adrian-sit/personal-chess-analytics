@@ -194,7 +194,7 @@ Unknown results are excluded from performance rate calculations but remain inclu
 
 The model provides a foundation for comparing opening preferences and performance across different positions and player groups.
 
-## Platform Comparison
+### Platform Comparison
 
 `mart_platform_comparison` compares Chess.com and Lichess datasets using platform-level metrics, including:
 
@@ -221,13 +221,33 @@ dbt test
 
 dbt models and tests are defined in the `models/` directory. Generated analytical tables are stored in the configured PostgreSQL target schema.
 
-## Planned analytics
+### Viewing Analysis Results
 
-- Player performance and win rates.
-- Opening popularity and performance.
-- Performance across player rating ranges.
-- Comparisons across time controls.
-- Differences between Chess.com and Lichess data.
+After running the dbt transformations, you can view the generated analytical tables directly in pgAdmin.
+
+Open the Query Tool for your `chess_analytics` database and execute the following queries.
+
+**Player Performance**
+```sql
+SELECT *
+FROM analytics.mart_player_performance
+ORDER BY games_played DESC;
+```
+
+**Player Performance**
+```sql
+SELECT *
+FROM analytics.mart_opening_performance
+ORDER BY games_played DESC;
+```
+
+**Player Performance**
+```sql
+SELECT *
+FROM analytics.mart_platform_comparison
+ORDER BY site;
+```
+
 
 ## Current status
 
@@ -235,4 +255,4 @@ dbt models and tests are defined in the `models/` directory. Generated analytica
 - [x] Add PGN value inspection and raw JSON parsing scripts.
 - [x] Configure an existing PostgreSQL JSONB target and load game records.
 - [x] Build dbt staging, intermediate, and analytical models.
-- [ ] Explore and document analytical findings.
+- [x] Explore and document analytical findings.
