@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: mart_player_performance
+    description: "Aggregated chess performance statistics by player."
+
+    columns:
+      - name: player
+        data_tests:
+          - unique
+          - not_null
+
+      - name: games_played
+        data_tests:
+          - not_null
+
+      - name: win_rate
+        data_tests:
+          - not_null

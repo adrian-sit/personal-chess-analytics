@@ -90,17 +90,93 @@ Loading appends rows. Running the loader again will append the same games again;
 ```text
 .
 ├── data/
-│   ├── raw/                 # Input PGNs (ignored by Git)
-│   └── processed/           # Parsed JSON (ignored by Git)
+│   ├── raw/                     # Input PGNs (ignored by Git)
+│   └── processed/               # Parsed JSON (ignored by Git)
 ├── ingestion/
-│   ├── inspect_pgn.py       # Print distinct raw PGN values
-│   ├── parse_pgn.py         # Parse PGNs to JSON without cleaning
-│   ├── load_games.py        # Append JSON records to PostgreSQL JSONB
-│   └── settings.py          # Load .env settings
-├── .env                     # Local paths and connection settings (ignored)
+│   ├── inspect_pgn.py           # Print distinct raw PGN values
+│   ├── parse_pgn.py             # Parse PGNs to JSON without cleaning
+│   ├── load_games.py            # Append JSON records to PostgreSQL JSONB
+│   └── settings.py              # Load .env settings
+├── models/
+│   ├── staging/
+│   │   ├── sources.yml          # Define PostgreSQL source tables
+│   │   ├── schema.yml           # Staging model tests and descriptions
+│   │   └── stg_games.sql        # Extract and standardize game records
+│   ├── intermediate/
+│   │   ├── schema.yml           # Intermediate model tests and descriptions
+│   │   └── int_player_games.sql # Create one record per player per game
+│   └── marts/
+│       └── mart_player_performance.sql # Aggregate player performance metrics
+├── macros/                      # Reusable dbt SQL macros
+├── seeds/                       # Static reference data
+├── snapshots/                   # dbt snapshot definitions
+├── tests/                       # Custom data quality tests
+├── dbt_project.yml              # dbt project configuration
+├── .env                         # Local paths and connection settings (ignored)
 ├── requirements.txt
 └── README.md
 ```
+
+## Data Transformation with dbt
+
+### Data Pipeline
+
+The project uses a layered dbt structure to organize transformations:
+
+```text
+PostgreSQL (public.games)
+        |
+        v
+   Staging Layer
+    stg_games
+        |
+        v
+ Intermediate Layer
+  int_player_games
+        |
+        v
+     Marts Layer
+ mart_player_performance
+ ```
+
+### dbt Models
+
+| Layer | Model | Description |
+|---|---|---|
+| Staging | `stg_games` | Extracts game information from JSONB records and converts fields into structured columns. Handles missing or invalid player ratings. |
+| Intermediate | `int_player_games` | Converts each game into two player-centric records, one for White and one for Black. Calculates each player's outcome from their perspective. |
+| Marts | `mart_player_performance` | Aggregates player-game records into player performance statistics for analysis. |
+
+### Player Performance Analysis
+
+The first analytical model, `mart_player_performance`, summarizes performance for each player.
+
+It includes:
+- **Games played:** Total recorded games.
+- **Wins, losses, and draws:** Breakdown of game outcomes.
+- **Unknown results:** Games with unavailable or unrecognized results.
+- **Average rating:** Average recorded player rating.
+- **Win rate:** Percentage of games won.
+- **Score rate:** Percentage of points earned, with wins counting as 1 point and draws as 0.5.
+
+The model provides a foundation for further analysis, such as opening performance, time-control comparisons, and differences between Chess.com and Lichess games.
+
+### Running dbt Transformations
+
+Run the following commands from the directory containing `dbt_project.yml`:
+
+```bash
+# Verify database connection and configuration
+dbt debug
+
+# Execute models
+dbt run
+
+# Run data quality tests
+dbt test
+```
+
+dbt models and tests are defined in the `models/` directory. Generated analytical tables are stored in the configured PostgreSQL target schema.
 
 ## Planned analytics
 
@@ -114,6 +190,6 @@ Loading appends rows. Running the loader again will append the same games again;
 
 - [x] Inspect Chess.com and Lichess PGN datasets.
 - [x] Add PGN value inspection and raw JSON parsing scripts.
-- [ ] Configure an existing PostgreSQL JSONB target and load game records.
-- [ ] Build dbt staging, intermediate, and analytical models.
+- [x] Configure an existing PostgreSQL JSONB target and load game records.
+- [x] Build dbt staging, intermediate, and analytical models.
 - [ ] Explore and document analytical findings.
