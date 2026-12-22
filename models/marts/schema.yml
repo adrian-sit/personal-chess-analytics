@@ -33,3 +33,15 @@ models:
       - name: games_played
         data_tests:
           - not_null
+
+  - name: mart_platform_comparison
+    description: "Aggregated activity and player rating statistics by platform."
+    columns:
+      - name: site
+        data_tests:
+          - not_null
+          - unique
+
+      - name: total_games
+        data_tests:
+          - not_null

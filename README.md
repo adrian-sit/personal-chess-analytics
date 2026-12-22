@@ -124,7 +124,9 @@ Override the input file, table, or column when needed:
 │   │   ├── schema.yml           # Intermediate model tests and descriptions
 │   │   └── int_player_games.sql # Create one record per player per game
 │   └── marts/
-│       └── mart_player_performance.sql # Aggregate player performance metrics
+│       ├── mart_player_performance.sql # Aggregate player performance metrics
+│       ├── mart_opening_performance.sql # Opening popularity and results
+│       └── mart_platform_comparison.sql # Platform-level activity and ratings
 ├── macros/                      # Reusable dbt SQL macros
 ├── seeds/                       # Static reference data
 ├── snapshots/                   # dbt snapshot definitions
@@ -191,6 +193,16 @@ It includes:
 Unknown results are excluded from performance rate calculations but remain included in popularity counts.
 
 The model provides a foundation for comparing opening preferences and performance across different positions and player groups.
+
+## Platform Comparison
+
+`mart_platform_comparison` compares Chess.com and Lichess datasets using platform-level metrics, including:
+
+- Total games collected
+- Time-control distribution (Bullet, Blitz, Rapid, and Classical)
+- Average and median player ratings
+
+Rating statistics are calculated separately for each platform, since Chess.com and Lichess use different rating systems.
 
 ### Running dbt Transformations
 
