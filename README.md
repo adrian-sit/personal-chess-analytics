@@ -12,16 +12,16 @@ A personal data engineering project for exploring chess games from Chess.com and
 
 ## Setup
 
-Run these commands from the project root in PowerShell:
+Run from the project root in PowerShell:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Put PGN files under `data/raw/`. That directory and `data/processed/` are ignored by Git.
+Place PGN files under `data/raw/`. Parsed JSON is saved under `data/processed/`. Both directories are ignored by Git.
 
-Create a root `.env` file to set paths and PostgreSQL connection details. The `.env` file is ignored by Git, so keep credentials there and do not commit it.
+Create a root `.env` file with your local paths and PostgreSQL connection settings:
 
 ```dotenv
 PGN_DATA_DIR=data/raw
@@ -33,57 +33,58 @@ POSTGRES_TABLE=public.games
 POSTGRES_JSON_COLUMN=game_data
 ```
 
-Paths in `.env` can be relative to the project root or absolute. Shell environment variables with the same names take precedence over `.env` values. The scripts load settings automatically; there is no separate settings command.
+Paths can be relative to the project root or absolute. Shell environment variables take precedence over `.env` values. Keep `.env` private and do not commit it.
 
-## Inspect PGN values
+## Inspect PGN Values
 
-The inspector prints each selected raw PGN header value and its count, separately for each file. It does not normalize or clean values. With no file or directory argument, it searches `PGN_DATA_DIR` recursively and prints the default metadata columns:
+Inspect distinct PGN header values and their counts by file:
 
 ```powershell
 .\.venv\Scripts\python.exe ingestion\inspect_pgn.py
 ```
 
-To select columns, repeat `--column`:
+Select specific headers with `--column`, or inspect all headers with `--all-columns`:
 
 ```powershell
 .\.venv\Scripts\python.exe ingestion\inspect_pgn.py --column Event --column TimeControl --column Result
+.\.venv\Scripts\python.exe ingestion\inspect_pgn.py --all-columns
 ```
 
-Use `--all-columns` to include every PGN header, including player names and site URLs. You can also pass a PGN file or directory instead of using `PGN_DATA_DIR`:
-
-```powershell
-.\.venv\Scripts\python.exe ingestion\inspect_pgn.py data\raw\lichess
-```
+A PGN file or directory can also be passed as an argument instead of using `PGN_DATA_DIR`.
 
 ## Parse PGNs to JSON
 
-The parser reads every PGN under `PGN_DATA_DIR` by default and writes a JSON array to `PGN_JSON_OUTPUT`:
+Parse PGN files into a JSON array containing each game's original headers, mainline SAN moves, source file path, and parser errors:
 
 ```powershell
 .\.venv\Scripts\python.exe ingestion\parse_pgn.py
 ```
 
-The output contains one object per game, with the original PGN headers, the mainline moves in SAN, the source file path, and any parser errors. It does not apply cleaning or standardization rules. Override the source files or output location with positional paths and `--output`:
+By default, the parser reads from `PGN_DATA_DIR` and writes to `PGN_JSON_OUTPUT`. Override the input paths and output location when needed:
 
 ```powershell
 .\.venv\Scripts\python.exe ingestion\parse_pgn.py data\raw\chess_com data\raw\lichess --output data\processed\games.json
 ```
 
+Parsing preserves the original metadata and does not apply cleaning or standardization rules.
+
 ## Load JSON into PostgreSQL
 
-`load_games.py` appends each JSON object as one value in an existing PostgreSQL JSONB column. It does not create or alter database tables. Before loading, configure `POSTGRES_DSN`, `POSTGRES_TABLE`, and `POSTGRES_JSON_COLUMN` in `.env`, and make sure the table and JSONB column already exist.
+Load parsed JSON records into an existing PostgreSQL JSONB column:
 
 ```powershell
 .\.venv\Scripts\python.exe ingestion\load_games.py
 ```
 
-The loader reads `PGN_JSON_OUTPUT` and uses the configured table and column by default. Override them when needed:
+The loader uses `PGN_JSON_OUTPUT`, `POSTGRES_TABLE`, and `POSTGRES_JSON_COLUMN` by default. The target table and JSONB column must already exist; the loader does not create or modify database tables.
+
+Override the input file, table, or column when needed:
 
 ```powershell
 .\.venv\Scripts\python.exe ingestion\load_games.py --input data\processed\games.json --table public.games --column game_data
 ```
 
-Loading appends rows. Running the loader again will append the same games again; it does not deduplicate records.
+**Note:** Loading appends records without deduplication. Running the loader multiple times on the same file will insert duplicate games.
 
 ## Project structure
 
