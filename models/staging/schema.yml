@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_games
+    description: "Cleaned and standardized chess game records."
+
+    columns:
+      - name: game_record_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: white_player
+        data_tests:
+          - not_null
+
+      - name: black_player
+        data_tests:
+          - not_null
+
+      - name: result
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1-0', '0-1', '1/2-1/2', '*']
